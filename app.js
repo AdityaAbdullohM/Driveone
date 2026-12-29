@@ -14,12 +14,9 @@
 
   const files = new Map();
   let tokenClient = null;
-  let folderTokenClient = null;
   let accessToken = null;
   let tokenExpiresAt = 0;
-  let folderAccessToken = null;
-  let folderTokenExpiresAt = 0;
-  let pendingFolderId = "";
+  let pendingPickerFolderId = "";
   let pickerReady = false;
 
   function setStatus(message, kind) {
@@ -82,17 +79,6 @@
             : "Login Google dibatalkan atau gagal. Coba pilih file lagi.", "error");
         }
       });
-      folderTokenClient = window.google.accounts.oauth2.initTokenClient({
-        client_id: config.googleClientId,
-        scope: "https://www.googleapis.com/auth/drive.metadata.readonly",
-        callback: handleFolderTokenResponse,
-        error_callback: (error) => {
-          setFolderBusy(false);
-          setStatus(error && error.message
-            ? `Izin baca metadata folder gagal: ${error.message}`
-            : "Permintaan izin folder dibatalkan atau gagal.", "error");
-        }
-      });
       pickerReady = true;
       pickButton.disabled = false;
       folderScanButton.disabled = false;
@@ -108,6 +94,7 @@
       return;
     }
 
+    pendingPickerFolderId = "";
     if (accessToken && Date.now() < tokenExpiresAt - 60000) {
       showPicker();
       return;
@@ -125,23 +112,39 @@
 
     accessToken = response.access_token;
     tokenExpiresAt = Date.now() + Number(response.expires_in || 3600) * 1000;
-    showPicker();
+    showPicker(pendingPickerFolderId);
   }
 
-  function showPicker() {
+  function showPicker(folderId) {
     const pickerWidth = Math.max(300, Math.min(window.innerWidth - 24, 900));
     const pickerHeight = Math.max(400, Math.min(window.innerHeight - 48, 650));
-    const picker = new window.google.picker.PickerBuilder()
-      .addView(window.google.picker.ViewId.DOCS)
-      .enableFeature(window.google.picker.Feature.MULTISELECT_ENABLED)
-      .setOAuthToken(accessToken)
-      .setDeveloperKey(config.googleApiKey)
-      .setAppId(config.googleProjectNumber)
-      .setSize(pickerWidth, pickerHeight)
-      .setCallback(handlePickerResponse)
-      .build();
+    try {
+      const view = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
+        .setMode(window.google.picker.DocsViewMode.LIST)
+        .setIncludeFolders(true);
+      if (folderId) {
+        view.setParent(folderId);
+      }
 
-    picker.setVisible(true);
+      const picker = new window.google.picker.PickerBuilder()
+        .addView(view)
+        .enableFeature(window.google.picker.Feature.MULTISELECT_ENABLED)
+        .setOAuthToken(accessToken)
+        .setDeveloperKey(config.googleApiKey)
+        .setAppId(config.googleProjectNumber)
+        .setSize(pickerWidth, pickerHeight)
+        .setCallback(handlePickerResponse)
+        .build();
+
+      picker.setVisible(true);
+      if (folderId) {
+        setFolderBusy(true);
+        setStatus("Pilih beberapa file di folder, lalu konfirmasi sekali.");
+      }
+    } catch (error) {
+      setFolderBusy(false);
+      setStatus(`Tidak bisa membuka pemilih Drive: ${error.message}`, "error");
+    }
   }
 
   function parseFolderId(input) {
@@ -168,11 +171,11 @@
   function setFolderBusy(isBusy) {
     folderUrlInput.disabled = isBusy;
     folderScanButton.disabled = isBusy || !pickerReady;
-    folderScanButton.textContent = isBusy ? "Memuat folder…" : "Ambil semua link";
+    folderScanButton.textContent = isBusy ? "Membuka Drive…" : "Buka folder & pilih file";
   }
 
   function openFolderFromInput() {
-    if (!pickerReady || !folderTokenClient) {
+    if (!pickerReady || !tokenClient) {
       setStatus("Koneksi Google belum siap. Muat ulang halaman dan coba lagi.", "error");
       return;
     }
@@ -186,159 +189,40 @@
       return;
     }
 
-    pendingFolderId = folderId;
-    if (folderAccessToken && Date.now() < folderTokenExpiresAt - 60000) {
-      scanFolder(folderId);
+    pendingPickerFolderId = folderId;
+    if (accessToken && Date.now() < tokenExpiresAt - 60000) {
+      showPicker(folderId);
       return;
     }
 
-    folderAccessToken = null;
+    accessToken = null;
     setFolderBusy(true);
-    setStatus("Google akan meminta izin read-only untuk melihat metadata file Drive.");
+    setStatus("Menghubungkan ke Drive untuk membuka folder…");
     try {
-      folderTokenClient.requestAccessToken({ prompt: "" });
+      tokenClient.requestAccessToken({ prompt: "" });
     } catch (error) {
       setFolderBusy(false);
       setStatus(`Tidak bisa membuka permintaan izin Google: ${error.message}`, "error");
     }
   }
 
-  function handleFolderTokenResponse(response) {
-    if (!response || response.error || !response.access_token) {
-      setFolderBusy(false);
-      setStatus("Izin baca metadata Drive tidak berhasil diberikan.", "error");
-      return;
-    }
-
-    folderAccessToken = response.access_token;
-    folderTokenExpiresAt = Date.now() + Number(response.expires_in || 3600) * 1000;
-    scanFolder(pendingFolderId);
-  }
-
-  async function driveApiRequest(path, parameters) {
-    const url = new URL(`https://www.googleapis.com/drive/v3/${path}`);
-    Object.entries({ ...parameters, key: config.googleApiKey }).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== "") {
-        url.searchParams.set(key, value);
-      }
-    });
-
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${folderAccessToken}` }
-    });
-    const result = await response.json();
-    if (!response.ok) {
-      const message = result.error && result.error.message
-        ? result.error.message
-        : `Drive API merespons dengan status ${response.status}.`;
-      throw new Error(message);
-    }
-    return result;
-  }
-
-  async function getFolderMetadata(folderId) {
-    return driveApiRequest(`files/${encodeURIComponent(folderId)}`, {
-      fields: "id,name,mimeType,trashed",
-      supportsAllDrives: "true"
-    });
-  }
-
-  async function listFolderPage(folderId, pageToken) {
-    const params = {
-      q: `'${folderId}' in parents and trashed = false`,
-      spaces: "drive",
-      pageSize: "1000",
-      fields: "nextPageToken,files(id,name,mimeType,webViewLink,shortcutDetails(targetId,targetMimeType))",
-      supportsAllDrives: "true",
-      includeItemsFromAllDrives: "true",
-      pageToken
-    };
-    return driveApiRequest("files", params);
-  }
-
-  async function listFolderFiles(folderId) {
-    const listedFiles = [];
-    let pageToken = "";
-    do {
-      const page = await listFolderPage(folderId, pageToken);
-      listedFiles.push(...(page.files || []));
-      pageToken = page.nextPageToken || "";
-    } while (pageToken);
-    return listedFiles;
-  }
-
-  async function collectFolderFiles(folderId, visitedFolders, foundFiles) {
-    if (visitedFolders.has(folderId)) {
-      return;
-    }
-    visitedFolders.add(folderId);
-
-    const folderFiles = await listFolderFiles(folderId);
-    for (const file of folderFiles) {
-      if (file.mimeType === "application/vnd.google-apps.folder") {
-        await collectFolderFiles(file.id, visitedFolders, foundFiles);
-        continue;
-      }
-
-      const shortcutToFolder =
-        file.mimeType === "application/vnd.google-apps.shortcut" &&
-        file.shortcutDetails &&
-        file.shortcutDetails.targetMimeType === "application/vnd.google-apps.folder";
-      if (shortcutToFolder && file.shortcutDetails.targetId) {
-        await collectFolderFiles(file.shortcutDetails.targetId, visitedFolders, foundFiles);
-        continue;
-      }
-
-      if (file.id) {
-        foundFiles.set(file.id, {
-          id: file.id,
-          name: file.name || "File tanpa nama",
-          url: file.webViewLink ||
-            `https://drive.google.com/open?id=${encodeURIComponent(file.id)}`
-        });
-      }
-    }
-  }
-
-  async function scanFolder(folderId) {
-    setFolderBusy(true);
-    setStatus("Memeriksa folder Drive…");
-
-    try {
-      const folder = await getFolderMetadata(folderId);
-      if (folder.mimeType !== "application/vnd.google-apps.folder" || folder.trashed) {
-        throw new Error("Link tersebut bukan folder aktif yang dapat diakses akun ini.");
-      }
-
-      const discoveredFiles = new Map();
-      await collectFolderFiles(folderId, new Set(), discoveredFiles);
-      let added = 0;
-      discoveredFiles.forEach((file, id) => {
-        if (!files.has(id)) {
-          added += 1;
-        }
-        files.set(id, file);
-      });
-
-      renderFiles();
-      setStatus(
-        discoveredFiles.size === 0
-          ? `Folder "${folder.name || "tanpa nama"}" tidak berisi file yang dapat diakses.`
-          : `${discoveredFiles.size} file ditemukan; ${added} link baru ditambahkan. Total ${files.size} file.`,
-        discoveredFiles.size === 0 ? undefined : "success"
-      );
-    } catch (error) {
-      setStatus(`Tidak bisa membaca folder: ${error.message}`, "error");
-    } finally {
-      setFolderBusy(false);
-    }
-  }
-
   function handlePickerResponse(data) {
-    if (data[window.google.picker.Response.ACTION] !== window.google.picker.Action.PICKED) {
+    const action = data[window.google.picker.Response.ACTION];
+    if (action === window.google.picker.Action.CANCEL) {
+      const cameFromFolder = Boolean(pendingPickerFolderId);
+      pendingPickerFolderId = "";
+      setFolderBusy(false);
+      if (cameFromFolder) {
+        setStatus("Pemilihan file dari folder dibatalkan.");
+      }
+      return;
+    }
+    if (action !== window.google.picker.Action.PICKED) {
       return;
     }
 
+    pendingPickerFolderId = "";
+    setFolderBusy(false);
     const selected = data[window.google.picker.Response.DOCUMENTS] || [];
     let added = 0;
     selected.forEach((doc) => {

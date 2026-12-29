@@ -1,17 +1,17 @@
 # Salin Link Drive
 
-Website statis untuk memilih file lewat Google Picker atau menempel link folder Drive. Mode folder mengambil link file di dalam folder dan subfolder. Tidak ada backend: permintaan Drive API berjalan langsung di browser pengguna.
+Website statis untuk memilih beberapa file melalui Google Picker, termasuk dengan membuka folder dari link Drive. Pengguna memilih file sekaligus di Picker dan mengonfirmasi satu kali, lalu dapat menyalin semua link terpilih. Tidak ada backend atau akses otomatis ke seluruh isi Drive.
 
 ## Konfigurasi Google Cloud
 
 Gunakan project Google Cloud yang sama untuk API key, OAuth client, dan nomor project.
 
-1. Aktifkan **Google Picker API** dan **Google Drive API**.
+1. Aktifkan **Google Picker API**.
 2. Buat OAuth Client ID jenis **Web application**. Tambahkan origin website ke **Authorized JavaScript origins**, misalnya:
    - `http://localhost` untuk XAMPP default.
    - `https://NAMA-PROYEK.vercel.app` setelah deploy.
-3. Di OAuth consent screen / **Data Access**, tambahkan scope `https://www.googleapis.com/auth/drive.metadata.readonly`. Tambahkan akun Anda sebagai test user jika aplikasi masih berstatus Testing.
-4. Buat API key. Pada **Website restrictions**, izinkan origin website dan `https://docs.google.com/*`. Pada **API restrictions**, izinkan **Google Picker API** serta **Google Drive API**.
+3. Pastikan OAuth consent screen memakai scope `https://www.googleapis.com/auth/drive.file`. Untuk pengujian saat status aplikasi masih Testing, tambahkan akun Google Anda sebagai test user.
+4. Batasi API key dengan **Website restrictions** ke origin website dan `https://docs.google.com/*`. Pada **API restrictions**, pilih **Google Picker API**.
 5. Isi `config.js`:
 
    ```js
@@ -22,13 +22,13 @@ Gunakan project Google Cloud yang sama untuk API key, OAuth client, dan nomor pr
    };
    ```
 
-Client ID dan API key di browser bersifat publik; batasi API key sesuai langkah di atas. Jangan masukkan client secret atau kredensial privat.
+Client ID dan API key di browser bersifat publik; batasi API key sesuai langkah di atas. Jangan masukkan client secret atau kredensial privat. Jika sebelumnya menambahkan scope `drive.metadata.readonly`, aplikasi ini tidak memakainya lagi; izin tersebut dapat dihapus dari konfigurasi consent screen. **Google Drive API tidak diperlukan** karena file dipilih langsung melalui Google Picker.
 
-Pemilihan file melalui Picker meminta scope `drive.file`. Membaca folder meminta scope tambahan `drive.metadata.readonly` hanya saat pengguna menempel link folder dan menekan **Ambil semua link**. Scope folder dapat membaca metadata file di Drive, tetapi tidak mengunduh isi file atau mengubah izin berbagi. Scope ini dikategorikan restricted oleh Google dan penggunaan publik dapat memerlukan verifikasi OAuth. Untuk pengujian sendiri, gunakan akun yang terdaftar sebagai test user; Google dapat menampilkan peringatan aplikasi belum diverifikasi.
+## Memilih file dari link folder
 
-## Pengujian lokal
+Jalankan Apache melalui XAMPP lalu buka `http://localhost/All%20in%20one/`. Tempel link folder Drive di kolom **Pilih banyak file dari folder**. Picker akan terbuka pada folder tersebut; tandai beberapa file sekaligus lalu konfirmasi satu kali. Untuk memilih dari subfolder, buka subfolder di Picker. Setelah file masuk ke daftar, tekan **Salin semua link**.
 
-Jalankan Apache melalui XAMPP, lalu buka `http://localhost/All%20in%20one/`. Jangan membuka `index.html` sebagai `file://`; Google OAuth perlu origin web. Masukkan link folder yang bisa diakses oleh akun Google yang dipilih. Folder dan subfolder dipindai; hasilnya hanya link yang terlihat oleh akun tersebut.
+Jangan buka `index.html` sebagai `file://`; Google OAuth perlu origin web. Akun Google yang dipakai harus dapat mengakses folder dan file yang dipilih. Pemilihan file meminta izin `drive.file` untuk file yang dipilih saja dan tidak mengubah izin berbagi.
 
 ## Deploy ke Vercel
 
@@ -36,6 +36,6 @@ Website ini statis dan tidak memerlukan build command, backend, atau dependency 
 
 1. Deploy folder ini sebagai static site melalui Vercel Drop atau repository Git yang diimpor ke Vercel.
 2. Jika diminta konfigurasi, pilih **Other**, kosongkan Build Command, dan gunakan `.` sebagai Output Directory.
-3. Setelah mendapat domain, tambahkan origin Vercel ke OAuth Authorized JavaScript origins dan pembatasan website API key. Pastikan API key mengizinkan Google Picker API dan Google Drive API.
+3. Setelah mendapat domain, tambahkan origin Vercel ke OAuth Authorized JavaScript origins dan pembatasan website API key. Pastikan API key mengizinkan Google Picker API.
 
-Vercel Hobby gratis untuk penggunaan personal sesuai batas dan ketentuannya. Google Workspace APIs memiliki Standard Tier tanpa biaya dengan kuota; permintaan yang melampaui kuota dapat dibatasi. Vercel Hobby ditujukan untuk penggunaan personal/non-komersial; periksa ketentuan terbaru sebelum pemakaian komersial.
+Vercel Hobby gratis untuk penggunaan personal sesuai batas dan ketentuannya. Paket gratis dan ketentuan Vercel dapat berubah; periksa aturan terbaru sebelum penggunaan komersial.
