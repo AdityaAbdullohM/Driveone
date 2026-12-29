@@ -106,6 +106,64 @@ h1 {
   line-height: 1.55;
 }
 
+.folder-section {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #e6eaf2;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.folder-section h2 {
+  margin: 0 0 5px;
+  font-size: 17px;
+}
+
+.folder-section > p {
+  margin: 0 0 14px;
+  color: #647087;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.folder-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.folder-input-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1px solid #dce3ee;
+  border-radius: 12px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+  font-size: 14px;
+}
+
+.folder-input-row input::placeholder {
+  color: #929caf;
+}
+
+.folder-input-row input:focus-visible {
+  outline: 3px solid #7bb0ff;
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .selection-section {
   margin-top: 34px;
 }
@@ -353,6 +411,14 @@ button:focus-visible {
 
   .selection-section {
     margin-top: 27px;
+  }
+
+  .folder-section {
+    padding: 16px;
+  }
+
+  .folder-input-row {
+    grid-template-columns: 1fr;
   }
 
   .file-card {
