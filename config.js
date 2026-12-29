@@ -1,5 +1,5 @@
 window.APP_CONFIG = {
-  googleClientId: "",
+  googleClientId: "319155172209-t9qjdnskbapiahvsng3is9288eoe1kju.apps.googleusercontent.com",
   googleApiKey: "AIzaSyC7Y9ROpoJ2ijsZfP_5fagfjagGbmSgyZI",
-  googleProjectNumber: ""
+  googleProjectNumber: "319155172209"
 };
