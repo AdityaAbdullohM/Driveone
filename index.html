@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>Salin Link Drive</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js"></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="page-header">
+        <div class="brand-mark" aria-hidden="true">D</div>
+        <div>
+          <p class="eyebrow">GOOGLE DRIVE</p>
+          <h1>Salin link file</h1>
+        </div>
+      </header>
+
+      <section class="intro-card" aria-labelledby="intro-title">
+        <div class="intro-icon" aria-hidden="true">↗</div>
+        <div>
+          <h2 id="intro-title">Pilih beberapa file sekaligus</h2>
+          <p>Pilih file dari Drive, lalu salin link satu per satu atau semuanya sekaligus.</p>
+        </div>
+      </section>
+
+      <section class="selection-section" aria-labelledby="selection-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="selection-title">File terpilih</h2>
+            <p id="selection-count" class="selection-count">Belum ada file dipilih</p>
+          </div>
+          <button id="clear-button" class="text-button" type="button" disabled>Hapus semua</button>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">＋</div>
+          <p>File yang dipilih akan muncul di sini.</p>
+        </div>
+        <ul id="file-list" class="file-list" aria-label="Daftar file terpilih"></ul>
+      </section>
+
+      <div class="action-bar">
+        <button id="pick-button" class="button button-primary" type="button" disabled>
+          <span aria-hidden="true">＋</span>
+          <span>Pilih file dari Drive</span>
+        </button>
+        <button id="copy-all-button" class="button button-secondary" type="button" disabled>
+          Salin semua link
+        </button>
+      </div>
+
+      <p id="status-message" class="status-message" role="status" aria-live="polite">
+        Memuat koneksi Google…
+      </p>
+      <p class="privacy-note">
+        Link yang disalin tidak mengubah izin berbagi file. Pastikan penerima sudah memiliki akses.
+      </p>
+    </main>
+  </body>
+</html>

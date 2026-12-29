@@ -1,0 +1,383 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172033;
+  background: #f7f8fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% -20%, #e8efff 0, transparent 48rem),
+    #f7f8fc;
+}
+
+button {
+  font: inherit;
+}
+
+.app-shell {
+  width: min(100% - 32px, 680px);
+  margin: 0 auto;
+  padding: 40px 0 32px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 16px;
+  background: #1769e0;
+  box-shadow: 0 8px 18px #1769e033;
+  color: white;
+  font-size: 23px;
+  font-weight: 750;
+}
+
+.eyebrow {
+  margin: 0 0 3px;
+  color: #63718a;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(24px, 5vw, 30px);
+  letter-spacing: -0.035em;
+}
+
+.intro-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid #e6eaf2;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 32px #25365a0a;
+}
+
+.intro-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 14px;
+  background: #eaf2ff;
+  color: #1769e0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.intro-card h2 {
+  margin: 1px 0 6px;
+  font-size: 17px;
+}
+
+.intro-card p {
+  margin-bottom: 0;
+  color: #647087;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.selection-section {
+  margin-top: 34px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-heading h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.selection-count {
+  margin: 0;
+  color: #748097;
+  font-size: 13px;
+}
+
+.text-button {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #53617a;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.text-button:hover:not(:disabled) {
+  background: #edf1f8;
+  color: #172033;
+}
+
+.text-button:disabled {
+  color: #a7afbd;
+  cursor: default;
+}
+
+.empty-state {
+  display: grid;
+  min-height: 150px;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  border: 1px dashed #cbd3e1;
+  border-radius: 18px;
+  background: #ffffff9c;
+  color: #758198;
+  text-align: center;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.empty-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 13px;
+  background: #edf2fb;
+  color: #67758d;
+  font-size: 24px;
+}
+
+.file-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e6eaf2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 20px #25365a08;
+}
+
+.file-icon {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f0f4fb;
+  color: #466080;
+  font-size: 17px;
+}
+
+.file-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-name {
+  overflow: hidden;
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-url {
+  overflow: hidden;
+  margin: 0;
+  color: #7b879a;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copy-one-button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d8e2f2;
+  border-radius: 11px;
+  background: #fff;
+  color: #1769e0;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copy-one-button:hover {
+  background: #f2f7ff;
+}
+
+.action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.button-primary {
+  background: #1769e0;
+  box-shadow: 0 7px 16px #1769e028;
+  color: #fff;
+}
+
+.button-primary:hover:not(:disabled) {
+  background: #0e5dcc;
+}
+
+.button-secondary {
+  border-color: #dce3ee;
+  background: #fff;
+  color: #24334d;
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: #f1f5fb;
+}
+
+.status-message {
+  min-height: 20px;
+  margin: 16px 2px 0;
+  color: #647087;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.status-message[data-kind="error"] {
+  color: #b42318;
+}
+
+.status-message[data-kind="success"] {
+  color: #16804a;
+}
+
+.privacy-note {
+  margin: 12px 2px 0;
+  color: #8490a2;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+button:focus-visible {
+  outline: 3px solid #7bb0ff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .app-shell {
+    width: min(100% - 24px, 680px);
+    padding-top: 24px;
+  }
+
+  .page-header {
+    margin-bottom: 20px;
+  }
+
+  .intro-card {
+    gap: 12px;
+    padding: 17px;
+  }
+
+  .selection-section {
+    margin-top: 27px;
+  }
+
+  .file-card {
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .file-icon {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .copy-one-button {
+    min-height: 38px;
+    padding: 7px 9px;
+  }
+
+  .action-bar {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-top: 16px;
+  }
+
+  .button {
+    min-height: 50px;
+  }
+}
