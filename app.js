@@ -245,13 +245,6 @@
     return result;
   }
 
-  async function getFolderMetadata(folderId) {
-    return driveApiRequest(`files/${encodeURIComponent(folderId)}`, {
-      fields: "id,name,mimeType,trashed",
-      supportsAllDrives: "true"
-    });
-  }
-
   async function listFolderPage(folderId, pageToken) {
     const params = {
       q: `'${folderId}' in parents and trashed = false`,
@@ -314,11 +307,6 @@
     setStatus("Memuat daftar file dari folder Drive…");
 
     try {
-      const folder = await getFolderMetadata(folderId);
-      if (folder.mimeType !== "application/vnd.google-apps.folder" || folder.trashed) {
-        throw new Error("Link tersebut bukan folder aktif yang dapat diakses akun ini.");
-      }
-
       const discoveredFiles = new Map();
       await collectFolderFiles(folderId, new Set(), discoveredFiles);
       let added = 0;
@@ -332,7 +320,7 @@
       renderFiles();
       setStatus(
         discoveredFiles.size === 0
-          ? `Folder "${folder.name || "tanpa nama"}" tidak berisi file yang dapat diakses.`
+          ? "Tidak ada file ditemukan. Pastikan link menuju folder yang berisi file dan akun Google Anda memiliki akses."
           : `${discoveredFiles.size} file ditemukan. Centang file yang ingin disalin.`,
         discoveredFiles.size === 0 ? undefined : "success"
       );
