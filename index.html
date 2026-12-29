@@ -28,8 +28,8 @@
       </section>
 
       <section class="folder-section" aria-labelledby="folder-title">
-        <h2 id="folder-title">Pilih banyak file dari folder</h2>
-        <p>Tempel link folder untuk membukanya di Drive Picker, pilih beberapa file, lalu konfirmasi sekali.</p>
+        <h2 id="folder-title">Pilih file dari folder</h2>
+        <p>Tempel link folder. Setelah daftar muncul, centang beberapa file lalu salin link terpilih sekaligus.</p>
         <div class="folder-input-row">
           <label class="visually-hidden" for="folder-url-input">Link folder Google Drive</label>
           <input
@@ -40,7 +40,7 @@
             placeholder="https://drive.google.com/drive/folders/…"
           >
           <button id="folder-scan-button" class="button button-primary" type="button" disabled>
-            Buka folder &amp; pilih file
+            Tampilkan file folder
           </button>
         </div>
       </section>
@@ -51,7 +51,10 @@
             <h2 id="selection-title">File terpilih</h2>
             <p id="selection-count" class="selection-count">Belum ada file dipilih</p>
           </div>
-          <button id="clear-button" class="text-button" type="button" disabled>Hapus semua</button>
+          <div class="selection-actions">
+            <button id="select-all-button" class="text-button" type="button" disabled>Pilih semua</button>
+            <button id="clear-button" class="text-button" type="button" disabled>Hapus daftar</button>
+          </div>
         </div>
 
         <div id="empty-state" class="empty-state">
@@ -67,7 +70,7 @@
           <span>Pilih file dari Drive</span>
         </button>
         <button id="copy-all-button" class="button button-secondary" type="button" disabled>
-          Salin semua link
+          Salin link terpilih
         </button>
       </div>
 
