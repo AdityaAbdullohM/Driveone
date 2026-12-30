@@ -15,7 +15,7 @@ Gunakan project Google Cloud yang sama untuk API key, OAuth client, dan nomor pr
    - `https://www.googleapis.com/auth/drive.metadata.readonly`
    
    Tambahkan akun Google Anda sebagai test user jika aplikasi masih berstatus Testing.
-4. Batasi API key dengan **Website restrictions** ke origin website dan `https://docs.google.com/*`. Pada **API restrictions**, pilih **Google Picker API** dan **Google Drive API**.
+4. Batasi API key dengan **Website restrictions** ke origin website dan `https://docs.google.com/*`. Pada **API restrictions**, pilih **Google Picker API**. Permintaan Google Drive API untuk membaca daftar folder menggunakan token OAuth dan tidak mengirim API key.
 5. Isi `config.js`:
 
    ```js

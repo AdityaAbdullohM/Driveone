@@ -226,7 +226,7 @@
 
   async function driveApiRequest(path, parameters) {
     const url = new URL(`https://www.googleapis.com/drive/v3/${path}`);
-    Object.entries({ ...parameters, key: config.googleApiKey }).forEach(([key, value]) => {
+    Object.entries(parameters).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== "") {
         url.searchParams.set(key, value);
       }
