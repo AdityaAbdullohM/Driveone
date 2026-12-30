@@ -37,7 +37,11 @@ Pemilihan file lewat Google Picker meminta scope `drive.file`. Memuat daftar dar
 3. Centang kotak pada beberapa file, atau tekan **Pilih semua**.
 4. Tekan **Salin link terpilih** sekali.
 
-Akun Google yang dipakai harus memiliki akses ke folder. Vercel harus mengizinkan Google Picker API dan Google Drive API untuk API key.
+Akun Google yang dipakai harus memiliki akses ke folder. API key perlu mengizinkan Google Picker API; Google Drive API harus aktif di project Google Cloud dan permintaan daftarnya menggunakan token OAuth.
+
+## Instal sebagai PWA
+
+Website dapat diinstal dari browser pada HTTPS atau `localhost`. Tekan **Pasang aplikasi** di bagian atas halaman; jika browser tidak menyediakan prompt otomatis, tombol akan menunjukkan cara memasangnya lewat menu browser. Service worker menyimpan halaman dan aset lokal agar app shell bisa dibuka saat offline; memilih atau memuat file Drive tetap memerlukan koneksi internet. Naikkan `CACHE_NAME` di `sw.js` setiap kali aset app shell diperbarui agar perangkat mengambil versi aset terbaru.
 
 ## Deploy ke Vercel
 

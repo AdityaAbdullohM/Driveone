@@ -8,6 +8,7 @@
   const selectAllButton = document.querySelector("#select-all-button");
   const folderUrlInput = document.querySelector("#folder-url-input");
   const folderScanButton = document.querySelector("#folder-scan-button");
+  const installButton = document.querySelector("#install-button");
   const fileList = document.querySelector("#file-list");
   const emptyState = document.querySelector("#empty-state");
   const selectionCount = document.querySelector("#selection-count");
@@ -23,6 +24,7 @@
   let folderTokenExpiresAt = 0;
   let pendingFolderId = "";
   let pickerReady = false;
+  let deferredInstallPrompt = null;
 
   function setStatus(message, kind) {
     statusMessage.textContent = message;
@@ -421,6 +423,71 @@
     });
   }
 
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator) || !window.isSecureContext) {
+      return;
+    }
+
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.error("Service worker registration failed:", error);
+    });
+  }
+
+  function getInstallInstructions() {
+    if (!window.isSecureContext) {
+      return "Untuk memasang aplikasi, buka situs melalui HTTPS atau localhost.";
+    }
+
+    const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return isAppleMobile
+      ? "Untuk memasang di iPhone atau iPad, ketuk Bagikan lalu pilih Tambahkan ke Layar Utama."
+      : "Buka menu browser, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.";
+  }
+
+  function initializeInstallButton() {
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+      navigator.standalone === true;
+    if (isStandalone) {
+      installButton.hidden = true;
+      return;
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installButton.hidden = true;
+      setStatus("Aplikasi berhasil dipasang.", "success");
+    });
+    installButton.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) {
+        setStatus(getInstallInstructions());
+        return;
+      }
+
+      const installPrompt = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      installButton.disabled = true;
+      try {
+        await installPrompt.prompt();
+        const result = await installPrompt.userChoice;
+        setStatus(
+          result.outcome === "accepted"
+            ? "Aplikasi sedang dipasang."
+            : "Instalasi belum dilakukan."
+        );
+      } catch (error) {
+        console.error("PWA install prompt failed:", error);
+        setStatus(`Tidak bisa membuka instalasi aplikasi: ${error.message}`, "error");
+      } finally {
+        installButton.disabled = false;
+      }
+    });
+  }
+
   async function copyLinks(selectedFiles) {
     const text = selectedFiles.map((file) => file.url).join("\n");
     let copied = false;
@@ -494,5 +561,7 @@
     setStatus("Daftar file sudah dikosongkan.");
   });
 
+  initializeInstallButton();
+  registerServiceWorker();
   initializeGoogle();
 })();

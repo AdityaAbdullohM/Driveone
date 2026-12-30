@@ -3,7 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f7f8fc">
+    <meta name="theme-color" content="#f4f0e7">
+    <meta name="description" content="Pilih file dari Google Drive dan salin beberapa link sekaligus.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Salin Link">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <title>Salin Link Drive</title>
     <link rel="stylesheet" href="styles.css">
     <script src="config.js"></script>
@@ -12,11 +18,19 @@
   <body>
     <main class="app-shell">
       <header class="page-header">
-        <div class="brand-mark" aria-hidden="true">D</div>
-        <div>
-          <p class="eyebrow">GOOGLE DRIVE</p>
-          <h1>Salin link file</h1>
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">D</div>
+          <div>
+            <p class="eyebrow">GOOGLE DRIVE</p>
+            <h1>Salin link file</h1>
+          </div>
         </div>
+        <button id="install-button" class="install-button" type="button" aria-label="Pasang aplikasi">
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
+            <path d="M8 2v8m-3-3 3 3 3-3M3 11v2h10v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Pasang aplikasi</span>
+        </button>
       </header>
 
       <section class="intro-card" aria-labelledby="intro-title">
